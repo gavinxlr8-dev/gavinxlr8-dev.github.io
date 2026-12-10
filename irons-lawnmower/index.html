@@ -92,33 +92,164 @@
       <div class="repairs-copy">
         <h2>Push mowers to lawn tractors.</h2>
         <p>Bring it to McClain Road on a weekday, or on Saturday before noon. Customers bring Irons everything from a push mower that will not start to a riding mower deck and a snowblower chute, and some leave with a used machine bought from the shop.</p>
-        <svg class="mower" viewBox="0 0 460 300" aria-hidden="true" focusable="false">
+        <svg class="mower" viewBox="0 0 560 298" role="img" aria-label="Walk-behind push mower with a rear grass bag, cutting a stripe through tall grass" focusable="false">
           <defs>
-            <pattern id="ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.8" fill="#16180f"/></pattern>
-            <pattern id="ht-dark" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="2.9" fill="#16180f"/></pattern>
-            <pattern id="ht-light" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1" fill="#16180f"/></pattern>
-            <pattern id="tuft" width="24" height="28" patternUnits="userSpaceOnUse"><path d="M2 28 L6 6 L10 28 M10 28 L15 13 L20 28" fill="none" stroke="#2b4a1d" stroke-width="2.2" stroke-linejoin="round"/></pattern>
+            <linearGradient id="m-deck" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d9583c"/>
+              <stop offset=".35" stop-color="#b3361b"/>
+              <stop offset="1" stop-color="#6e1f0f"/>
+            </linearGradient>
+            <linearGradient id="m-deckhi" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#fff" stop-opacity=".45"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="m-eng" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a4b3e"/>
+              <stop offset="1" stop-color="#16180f"/>
+            </linearGradient>
+            <linearGradient id="m-steel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e9e4d6"/>
+              <stop offset=".5" stop-color="#a9a493"/>
+              <stop offset="1" stop-color="#6d6a5c"/>
+            </linearGradient>
+            <linearGradient id="m-bag" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a3b2e"/>
+              <stop offset="1" stop-color="#1d1f15"/>
+            </linearGradient>
+            <pattern id="m-mesh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+              <path d="M0 3H6M3 0V6" stroke="#5a5c48" stroke-width=".8"/>
+            </pattern>
+            <linearGradient id="m-blade" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#1c3013"/>
+              <stop offset=".6" stop-color="#41692a"/>
+              <stop offset="1" stop-color="#8fb867"/>
+            </linearGradient>
+            <linearGradient id="m-bladecut" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#2b4a1d"/>
+              <stop offset="1" stop-color="#7ea65a"/>
+            </linearGradient>
+            <pattern id="m-tall" width="22" height="46" patternUnits="userSpaceOnUse">
+              <path d="M2 46C3 32 1 20 -2 8C3 20 6 33 6 46Z" fill="url(#m-blade)"/>
+              <path d="M7 46C8 30 11 18 16 4C13 19 12 32 12 46Z" fill="url(#m-blade)"/>
+              <path d="M13 46C13 36 10 26 6 18C12 26 16 36 17 46Z" fill="url(#m-blade)" opacity=".85"/>
+              <path d="M17 46C18 34 21 24 25 14C23 25 22 35 21 46Z" fill="url(#m-blade)"/>
+            </pattern>
+            <pattern id="m-short" width="10" height="14" patternUnits="userSpaceOnUse">
+              <path d="M1 14L2 3L3.6 14Z" fill="url(#m-bladecut)"/>
+              <path d="M4.5 14L6 5.5L7 14Z" fill="url(#m-bladecut)"/>
+              <path d="M7.5 14L9 2.5L9.8 14Z" fill="url(#m-bladecut)" opacity=".8"/>
+            </pattern>
+            <g id="m-wheel">
+              <circle r="30" fill="#16180f"/>
+              <g fill="#2e3024">
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(30)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(60)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(90)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(120)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(150)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(180)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(210)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(240)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(270)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(300)"/>
+                <rect x="-3" y="-31.5" width="6" height="5" rx="1" transform="rotate(330)"/>
+              </g>
+              <circle r="22" fill="#2a2c21"/>
+              <circle r="19" fill="#efe7d3"/>
+              <g stroke="#b9b09a" stroke-width="1.2">
+                <line x1="0" y1="-18" x2="0" y2="18"/><line x1="-18" y1="0" x2="18" y2="0"/>
+                <line x1="-12.7" y1="-12.7" x2="12.7" y2="12.7"/><line x1="-12.7" y1="12.7" x2="12.7" y2="-12.7"/>
+              </g>
+              <circle r="8" fill="url(#m-steel)" stroke="#16180f" stroke-width="1.2"/>
+              <circle r="2.6" fill="#16180f"/>
+            </g>
           </defs>
-          <g stroke="#16180f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M318 182 L392 46" fill="none" stroke-width="9"/>
-            <path d="M380 36 L432 62" fill="none" stroke-width="9"/>
-            <path d="M44 212 C44 182 66 170 100 168 L300 162 C332 161 350 176 352 200 L352 222 L44 222 Z" fill="#f8f2e2"/>
-            <path d="M44 212 C44 182 66 170 100 168 L300 162 C332 161 350 176 352 200 L352 222 L44 222 Z" fill="url(#ht)"/>
-            <rect x="38" y="214" width="320" height="14" rx="3" fill="#16180f"/>
-            <rect x="150" y="104" width="118" height="62" rx="12" fill="#f8f2e2"/>
-            <rect x="150" y="104" width="118" height="62" rx="12" fill="url(#ht-light)"/>
-            <rect x="182" y="90" width="34" height="16" rx="4" fill="#16180f"/>
-            <circle cx="236" cy="134" r="19" fill="#f8f2e2"/>
-            <circle cx="236" cy="134" r="7" fill="#16180f"/>
-            <circle cx="92" cy="236" r="40" fill="#f8f2e2"/>
-            <circle cx="92" cy="236" r="40" fill="url(#ht-dark)"/>
-            <circle cx="92" cy="236" r="13" fill="#f8f2e2"/>
-            <circle cx="306" cy="236" r="40" fill="#f8f2e2"/>
-            <circle cx="306" cy="236" r="40" fill="url(#ht-dark)"/>
-            <circle cx="306" cy="236" r="13" fill="#f8f2e2"/>
+
+          <!-- soil + ground -->
+          <rect x="0" y="282" width="560" height="16" fill="#3a2c1c"/><rect x="0" y="270" width="560" height="12" fill="#1c3013"/>
+          <g fill="#4d3a24"><circle cx="40" cy="300" r="2"/><circle cx="120" cy="312" r="1.6"/><circle cx="230" cy="296" r="2.2"/><circle cx="350" cy="318" r="1.8"/><circle cx="470" cy="302" r="2"/><circle cx="530" cy="320" r="1.5"/></g>
+          <line x1="0" y1="282" x2="560" y2="282" stroke="#16180f" stroke-width="2"/>
+
+          <!-- the cut stripe behind (light), and the tall uncut grass ahead -->
+          <rect class="m-stripe" x="0" y="268" width="456" height="14" fill="url(#m-short)"/>
+          <rect x="0" y="279" width="456" height="3" fill="#8fb867" opacity=".35"/>
+
+          <!-- shadow under the deck -->
+          <ellipse cx="300" cy="282" rx="170" ry="6" fill="#16180f" opacity=".35"/>
+
+          <!-- grass bag (behind the handle) -->
+          <path d="M178 228C150 216 108 194 82 176L66 182C58 212 64 240 82 258C112 270 150 272 182 266Z" fill="url(#m-bag)" stroke="#16180f" stroke-width="2"/>
+          <path d="M178 228C150 216 108 194 82 176L66 182C58 212 64 240 82 258C112 270 150 272 182 266Z" fill="url(#m-mesh)" opacity=".7"/>
+          <path d="M82 176C74 200 74 236 82 258" fill="none" stroke="#5a5c48" stroke-width="3"/>
+          <path d="M96 192C92 214 94 236 100 252M120 204C118 222 120 242 124 258M146 214C144 230 146 248 148 264" fill="none" stroke="#2a2c21" stroke-width="1.4" opacity=".8"/>
+
+          <!-- handle: lower tube, knob, upper tube, grip, bail, cable, pull rope -->
+          <g stroke-linecap="round">
+            <path d="M186 238L128 150" stroke="#16180f" stroke-width="9"/>
+            <path d="M186 238L128 150" stroke="#6d6a5c" stroke-width="3" opacity=".6"/>
+            <path d="M126 146L70 58" stroke="#16180f" stroke-width="9"/>
+            <path d="M126 146L70 58" stroke="#6d6a5c" stroke-width="3" opacity=".6"/>
           </g>
-          <rect x="0" y="252" width="460" height="28" fill="url(#tuft)"/>
-          <path d="M0 280 H460" stroke="#16180f" stroke-width="3"/>
+          <circle cx="127" cy="148" r="10" fill="#16180f"/>
+          <circle cx="127" cy="148" r="4.5" fill="#efe7d3"/>
+          <rect x="54" y="44" width="34" height="18" rx="9" transform="rotate(-32 71 53)" fill="#2a2c21" stroke="#16180f" stroke-width="2"/>
+          <g stroke="#3a3b2e" stroke-width="1.2"><line x1="60" y1="58" x2="66" y2="47"/><line x1="66" y1="61" x2="72" y2="50"/><line x1="72" y1="64" x2="78" y2="53"/></g>
+          <path d="M90 50C104 56 110 74 104 94L98 104" fill="none" stroke="#b3361b" stroke-width="5" stroke-linecap="round"/>
+          <path d="M100 102C130 150 170 190 214 210C240 220 262 214 276 206" fill="none" stroke="#16180f" stroke-width="1.6"/>
+          <g transform="rotate(-57 150 196)"><rect x="140" y="191" width="20" height="10" rx="5" fill="#16180f"/></g>
+          <path d="M150 200C190 206 236 200 266 186" fill="none" stroke="#efe7d3" stroke-width="1.4" stroke-dasharray="2 2"/>
+
+          <!-- deck -->
+          <path d="M162 264C156 250 160 236 172 228C190 220 214 218 240 218L414 218C436 218 452 230 456 248L458 264Z" fill="url(#m-deck)" stroke="#16180f" stroke-width="2.4"/>
+          <path d="M176 230C194 224 216 222 240 222L414 222C430 222 440 228 446 238" fill="none" stroke="url(#m-deckhi)" stroke-width="4"/>
+          <path d="M164 258L458 258" stroke="#5a1708" stroke-width="2" opacity=".6"/>
+          <path d="M162 264L458 264L458 268L162 268Z" fill="#16180f"/>
+          <!-- side discharge chute, hinged flap -->
+          <path d="M392 224L436 218L446 238L404 242Z" fill="#16180f" opacity=".25"/>
+          <!-- height adjust lever on rear wheel bracket -->
+          <path d="M196 234L214 234L214 244L196 244Z" fill="url(#m-steel)" stroke="#16180f" stroke-width="1.2"/>
+          <g fill="#16180f"><circle cx="198" cy="231" r="1.6"/><circle cx="204" cy="229.5" r="1.6"/><circle cx="210" cy="229" r="1.6"/><circle cx="216" cy="229.5" r="1.6"/></g>
+          <path d="M206 240L222 206" stroke="#16180f" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="222" cy="205" r="4.5" fill="#b3361b" stroke="#16180f" stroke-width="1.2"/>
+          <!-- deck bolts + label -->
+          <g fill="#16180f"><circle cx="252" cy="238" r="2"/><circle cx="386" cy="238" r="2"/></g>
+          <rect x="300" y="232" width="56" height="13" rx="2" fill="#efe7d3" opacity=".9"/>
+          <text x="328" y="242" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="8" font-weight="800" letter-spacing="1.6" fill="#16180f">IRONS</text>
+
+          <!-- engine -->
+          <rect x="262" y="206" width="104" height="14" rx="2" fill="#2a2c21" stroke="#16180f" stroke-width="1.6"/>
+          <path d="M268 206L268 168C268 152 280 140 296 138L336 138C352 140 362 152 362 168L362 206Z" fill="url(#m-eng)" stroke="#16180f" stroke-width="2"/>
+          <g stroke="#5a5c48" stroke-width="1.6"><line x1="274" y1="176" x2="300" y2="176"/><line x1="274" y1="183" x2="300" y2="183"/><line x1="274" y1="190" x2="300" y2="190"/><line x1="274" y1="197" x2="300" y2="197"/></g>
+          <path d="M282 146C292 140 312 138 330 140" fill="none" stroke="#7a7b66" stroke-width="2" opacity=".7"/>
+          <!-- recoil starter housing -->
+          <circle cx="318" cy="168" r="17" fill="#3a3b2e" stroke="#16180f" stroke-width="1.6"/>
+          <circle cx="318" cy="168" r="11" fill="none" stroke="#5a5c48" stroke-width="1.2"/>
+          <g stroke="#5a5c48" stroke-width="1"><line x1="318" y1="153" x2="318" y2="159"/><line x1="318" y1="177" x2="318" y2="183"/><line x1="303" y1="168" x2="309" y2="168"/><line x1="327" y1="168" x2="333" y2="168"/></g>
+          <path d="M318 168C300 174 282 182 266 186" fill="none" stroke="#efe7d3" stroke-width="1.4"/>
+          <!-- fuel cap -->
+          <rect x="290" y="128" width="20" height="10" rx="2" fill="#b3361b" stroke="#16180f" stroke-width="1.4"/>
+          <g stroke="#16180f" stroke-width=".9"><line x1="294" y1="129" x2="294" y2="137"/><line x1="298" y1="129" x2="298" y2="137"/><line x1="302" y1="129" x2="302" y2="137"/><line x1="306" y1="129" x2="306" y2="137"/></g>
+          <!-- air filter cover -->
+          <path d="M362 156L390 156C396 156 400 160 400 166L400 196C400 202 396 206 390 206L362 206Z" fill="#cfc5ab" stroke="#16180f" stroke-width="1.8"/>
+          <g stroke="#8a8270" stroke-width="1.4"><line x1="370" y1="164" x2="370" y2="198"/><line x1="378" y1="164" x2="378" y2="198"/><line x1="386" y1="164" x2="386" y2="198"/><line x1="394" y1="166" x2="394" y2="196"/></g>
+          <!-- spark plug + boot, muffler -->
+          <rect x="356" y="208" width="12" height="7" fill="url(#m-steel)" stroke="#16180f"/>
+          <path d="M368 211L384 210" stroke="#16180f" stroke-width="4" stroke-linecap="round"/>
+          <rect x="262" y="194" width="10" height="12" rx="2" fill="url(#m-steel)" stroke="#16180f"/>
+
+          <!-- wheels -->
+          <use class="m-wheel" href="#m-wheel" x="196" y="252"/>
+          <use class="m-wheel" href="#m-wheel" x="420" y="252"/>
+
+          <!-- tall uncut grass in front of everything, ahead of the mower -->
+          <g transform="translate(9 -14)" opacity=".75"><rect x="440" y="236" width="120" height="46" fill="url(#m-tall)"/></g><g transform="translate(4 -6)"><rect x="446" y="236" width="114" height="46" fill="url(#m-tall)"/></g><rect x="452" y="236" width="108" height="46" fill="url(#m-tall)"/><g fill="url(#m-blade)"><path d="M458 282C460 258 456 236 448 218C462 236 466 258 464 282Z"/><path d="M474 282C476 252 482 228 494 206C486 230 482 254 482 282Z"/><path d="M492 282C490 262 484 244 472 230C488 244 496 262 498 282Z" opacity=".85"/><path d="M507 282C509 248 506 224 498 198C512 224 516 250 514 282Z"/><path d="M522 282C524 256 532 236 546 216C536 238 530 258 530 282Z"/><path d="M538 282C537 260 532 242 522 226C536 242 543 260 545 282Z" opacity=".85"/><path d="M552 282C553 254 556 232 566 212C560 234 558 256 559 282Z"/></g><rect x="164" y="272" width="288" height="10" fill="url(#m-short)" opacity=".9"/>
+          <rect x="0" y="262" width="164" height="20" fill="url(#m-short)" opacity=".95"/>
+          <!-- a few clippings thrown from the chute -->
+          <g class="m-clips" fill="#7ea65a">
+            <path d="M446 226l6-3 1 2-6 3z"/><path d="M462 214l5-4 1 1-5 4z"/><path d="M474 228l7-1v2l-7 1z"/><path d="M488 210l4-5 1 1-4 5z"/>
+          </g>
         </svg>
       </div>
 
