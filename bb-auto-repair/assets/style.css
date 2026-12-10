@@ -155,6 +155,16 @@ h1, h2, h3, p, ol, ul, dl, dd, figure, blockquote { margin: 0; }
 .b-lead { stroke: var(--ink); stroke-width: .8; fill: none; }
 .b-dot { fill: var(--oxide); }
 .b-label { font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; fill: var(--ink); }
+/* seam-free fills: stroke matches fill so abutting pieces leave no hairline; ink comes from .b-edge / .b-sil */
+.b-edge { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
+.b-sil { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.bf-red { fill: var(--oxide); stroke: var(--oxide); stroke-width: 1; stroke-linejoin: round; }
+.bf-red-mid { fill: #962e16; stroke: #962e16; stroke-width: 1; stroke-linejoin: round; }
+.bf-red-side { fill: #7c2511; stroke: #7c2511; stroke-width: 1; stroke-linejoin: round; }
+.bf-plate-side { fill: #7e776b; stroke: #7e776b; stroke-width: 1; stroke-linejoin: round; }
+.bf-pad-side { fill: #29241e; stroke: #29241e; stroke-width: 1; stroke-linejoin: round; }
+.bf-shim { fill: #cfc8b8; stroke: #cfc8b8; stroke-width: 1; stroke-linejoin: round; }
+.bf-steel-side { fill: #d2cbbc; stroke: #d2cbbc; stroke-width: 1; stroke-linejoin: round; }
 
 /* ---------- statement ---------- */
 .statement { padding: clamp(80px, 12vw, 180px) var(--pad) clamp(60px, 8vw, 120px); }

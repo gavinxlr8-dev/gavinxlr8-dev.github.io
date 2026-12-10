@@ -20,6 +20,18 @@
   function pts(list) { return list.map(function (p) { return r1(p[0]) + ',' + r1(p[1]); }).join(' '); }
   function polar(r, a) { return [r * Math.sin(a * DEG), r * Math.cos(a * DEG)]; } // [y, z]
   function ra(list) { return list.map(function (q) { return polar(q[0], q[1]); }); }
+  function Q(x, r, a) { var c = polar(r, a); return P(x, c[0], c[1]); }
+  function fmt(p) { return r1(p[0]) + ',' + r1(p[1]); }
+  /* elliptical arc along the circle of radius r in the plane x, from angle a0 to a1 (< 180 deg) */
+  function arcTo(x, r, a0, a1) {
+    return ' A' + r1(K * r) + ',' + r1(r) + ' 0 0 ' + (a1 > a0 ? 1 : 0) + ' ' + fmt(Q(x, r, a1));
+  }
+  /* points along an arc, [y, z] pairs, from angle a to b */
+  function arcPts(r, a, b, step) {
+    var out = [], n = Math.max(1, Math.round(Math.abs(b - a) / step));
+    for (var i = 0; i <= n; i++) out.push(polar(r, a + (b - a) * i / n));
+    return out;
+  }
 
   /* circle of radius r in the plane x, centred at (yc, zc) */
   function ellipse(g, x, r, cls, yc, zc) {
@@ -41,18 +53,20 @@
     var c = P(x, yc || 0, zc || 0);
     el('path', { d: 'M' + r1(c[0]) + ',' + r1(c[1] - r) + ' A' + r1(K * r) + ',' + r + ' 0 0 0 ' + r1(c[0]) + ',' + r1(c[1] + r), 'class': cls }, g);
   }
-  /* straight prism: profile [[y,z]...] extruded along x from x1 to x2 */
+  /* straight prism: profile [[y,z]...] extruded along x from x1 to x2.
+     Two passes: a heavy ink outline of every side piece, then the same pieces
+     filled, so only the true silhouette keeps a line (no facet seams). */
   function prism(g, poly, x1, x2, faceCls, sideCls) {
     var back = poly.map(function (q) { return P(x1, q[0], q[1]); });
     var front = poly.map(function (q) { return P(x2, q[0], q[1]); });
-    el('polygon', { points: pts(back), 'class': sideCls }, g);
-    var sides = [];
+    var shapes = [pts(back)];
     for (var i = 0; i < poly.length; i++) {
       var j = (i + 1) % poly.length;
-      sides.push([(poly[i][1] + poly[j][1]) / 2, [back[i], back[j], front[j], front[i]]]);
+      shapes.push(pts([back[i], back[j], front[j], front[i]]));
     }
-    sides.sort(function (m, n) { return m[0] - n[0]; });
-    sides.forEach(function (s) { el('polygon', { points: pts(s[1]), 'class': sideCls }, g); });
+    var fillCls = sideCls.replace(/^b-/, 'bf-');
+    shapes.forEach(function (s) { el('polygon', { points: s, 'class': 'b-sil' }, g); });
+    shapes.forEach(function (s) { el('polygon', { points: s, 'class': fillCls }, g); });
     return el('polygon', { points: pts(front), 'class': faceCls }, g);
   }
   /* annular sector profile: radii r1..r2, angles a1..a2 (deg, 90 = straight up) */
@@ -66,75 +80,173 @@
     return el('line', { x1: r1(p[0]), y1: r1(p[1]), x2: r1(q[0]), y2: r1(q[1]), 'class': cls }, g);
   }
 
+  /* ---- swept castings (the caliper) ----
+     A casting is a closed counter-clockwise profile [[x, r]...] in the axial
+     plane, swept around the wheel axis from angle a1 to a2. Every profile edge
+     becomes one smooth surface (plane, cylinder or cone) drawn with true
+     elliptical arcs, so there are no facets. Fills carry no ink; ink is drawn
+     only on real edges. xlo..xhi limits which slice is drawn, so one casting can
+     be split across two layers (behind / in front of the rotor) without a seam. */
+  // angles where a surface with outward normal (nx along the axis, nr radial) faces the viewer
+  function visRange(nx, nr, a1, a2) {
+    if (Math.abs(nr) < 1e-9) return K * nx > 0 ? [a1, a2] : null;
+    var c = -K * nx / nr, lim;
+    if (nr > 0) {
+      if (c <= -1) return [a1, a2];
+      if (c >= 1) return null;
+      lim = Math.min(a2, Math.acos(c) / DEG);
+      return lim > a1 ? [a1, lim] : null;
+    }
+    if (c >= 1) return [a1, a2];
+    if (c <= -1) return null;
+    lim = Math.max(a1, Math.acos(c) / DEG);
+    return a2 > lim ? [lim, a2] : null;
+  }
+  function clipX(poly, lim, keepAbove) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var p = poly[i], q = poly[(i + 1) % poly.length];
+      var pin = keepAbove ? p[0] >= lim : p[0] <= lim;
+      var qin = keepAbove ? q[0] >= lim : q[0] <= lim;
+      if (pin) out.push(p);
+      if (pin !== qin) out.push([lim, p[1] + (q[1] - p[1]) * (lim - p[0]) / (q[0] - p[0])]);
+    }
+    return out;
+  }
+  function sweep(g, prof, a1, a2, xlo, xhi, tone) {
+    var n = prof.length, items = [], i;
+    for (i = 0; i < n; i++) {
+      var p = prof[i], q = prof[(i + 1) % n], dx = q[0] - p[0], dr = q[1] - p[1];
+      var vr = visRange(dr, -dx, a1, a2);
+      if (!vr || vr[1] - vr[0] < 0.2) continue;
+      var A = p, B = q, cutA = false, cutB = false;
+      if (dx === 0) {
+        if (p[0] < xlo || p[0] > xhi) continue;
+      } else {
+        var t0 = (xlo - p[0]) / dx, t1 = (xhi - p[0]) / dx;
+        var tl = Math.max(0, Math.min(t0, t1)), th = Math.min(1, Math.max(t0, t1));
+        if (th - tl < 1e-6) continue;
+        if (tl > 0) { A = [p[0] + dx * tl, p[1] + dr * tl]; cutA = true; }
+        if (th < 1) { B = [p[0] + dx * th, p[1] + dr * th]; cutB = true; }
+      }
+      items.push({
+        A: A, B: B, s: vr[0], e: vr[1], cutA: cutA, cutB: cutB,
+        cls: dr === 0 ? tone.side : (dx === 0 ? tone.face : tone.mid),
+        depth: K * (A[0] + B[0]) / 2 + (A[1] + B[1]) / 2 * Math.cos((vr[0] + vr[1]) / 2 * DEG)
+      });
+    }
+    items.sort(function (m, k) { return m.depth - k.depth; });   // far surfaces first
+    items.forEach(function (it) {
+      var A = it.A, B = it.B, s = it.s, e = it.e;
+      el('path', {
+        d: 'M' + fmt(Q(A[0], A[1], s)) + arcTo(A[0], A[1], s, e) +
+          ' L' + fmt(Q(B[0], B[1], e)) + arcTo(B[0], B[1], e, s) + ' Z',
+        'class': it.cls
+      }, g);
+      var d = 'M' + fmt(Q(A[0], A[1], e)) + ' L' + fmt(Q(B[0], B[1], e)) +
+        ' M' + fmt(Q(B[0], B[1], s)) + ' L' + fmt(Q(A[0], A[1], s));
+      if (!it.cutA) d += ' M' + fmt(Q(A[0], A[1], s)) + arcTo(A[0], A[1], s, e);
+      if (!it.cutB) d += ' M' + fmt(Q(B[0], B[1], e)) + arcTo(B[0], B[1], e, s);
+      el('path', { d: d, 'class': 'b-edge' }, g);
+    });
+    // the end facing the viewer (angle a1) shows the whole profile
+    var cap = clipX(clipX(prof, xlo, true), xhi, false);
+    if (cap.length < 3) return;
+    var cp = cap.map(function (v) { return Q(v[0], v[1], a1); });
+    el('polygon', { points: pts(cp), 'class': tone.cap }, g);
+    var ed = '';
+    for (i = 0; i < cap.length; i++) {
+      var u = cap[i], w = cap[(i + 1) % cap.length];
+      var onCut = (Math.abs(u[0] - xlo) < 1e-6 && Math.abs(w[0] - xlo) < 1e-6) ||
+        (Math.abs(u[0] - xhi) < 1e-6 && Math.abs(w[0] - xhi) < 1e-6);
+      if (!onCut) ed += ' M' + fmt(cp[i]) + ' L' + fmt(cp[(i + 1) % cap.length]);
+    }
+    if (ed) el('path', { d: ed, 'class': 'b-edge' }, g);
+  }
+  var RED = { face: 'bf-red', mid: 'bf-red-mid', side: 'bf-red-side', cap: 'bf-red-mid' };
+
   /* ---------------- groups ---------------- */
   var G = {};
-  var names = ['axis', 'pins', 'housing', 'pistons', 'padIn', 'hubBack', 'rotor', 'hubFront', 'padOut', 'calFront', 'labels'];
+  var names = ['axis', 'pins', 'housing', 'pinsFront', 'pistons', 'bracket', 'padIn', 'hubBack', 'rotor', 'hubFront', 'padOut', 'calFront', 'labels'];
   names.forEach(function (n) { G[n] = el('g', { 'class': 'part part-' + n }); });
 
   /* centre line of the wheel axis, drawn like a chain line on a print */
   el('line', { x1: 40, y1: OY, x2: 900, y2: OY, 'class': 'b-axis' }, G.axis);
 
-  /* ---- caliper slide pins (bolt head, shank, rubber boot) ---- */
-  [124, 56].forEach(function (a) {
-    var c = polar(241, a);
-    cyl(G.pins, -128, -116, 12, 'b-steel-side', 'b-steel', c[0], c[1]);
-    cyl(G.pins, -116, -60, 7, 'b-steel-side', 'b-steel', c[0], c[1]);
+  /* ---- caliper slide pins: bolt head on the caliper ear, shank through the
+     ear into the bracket, rubber boot bridging the gap between the two ---- */
+  var PIN_A = [56, 124], PIN_R = 241;
+  function pinBack(a) {
+    var c = polar(PIN_R, a);
+    cyl(G.pins, -128, -116, 12, 'b-steel-side', 'b-steel', c[0], c[1]);   // bolt head
+    cyl(G.pins, -116, -40, 7, 'b-steel-side', 'b-steel', c[0], c[1]);     // shank
     for (var x = -112; x < -94; x += 3) halfArc(G.pins, x, 7, 'b-thread', c[0], c[1]);
-    cyl(G.pins, -66, -52, 10.5, 'b-rubber', 'b-rubber', c[0], c[1]);
-    halfArc(G.pins, -62, 10.5, 'b-mach', c[0], c[1]);
-    halfArc(G.pins, -57, 10.5, 'b-mach', c[0], c[1]);
-  });
+  }
+  function pinBoot(g, a) {
+    var c = polar(PIN_R, a);
+    cyl(g, -82, -58, 10.5, 'b-rubber', 'b-rubber', c[0], c[1]);
+    [-76, -70, -64].forEach(function (x) { halfArc(g, x, 10.5, 'b-mach', c[0], c[1]); });
+  }
+  pinBack(PIN_A[1]); pinBoot(G.pins, PIN_A[1]);   // far pin sits wholly behind the caliper
+  pinBack(PIN_A[0]); pinBoot(G.pinsFront, PIN_A[0]);
 
-  /* ---- caliper housing (inboard half with the piston bores) ---- */
+  /* ---- caliper: one single-piston floating casting ----
+     C-shaped section: inboard leg (piston bore, boss bulge on the back),
+     bridge over the rotor rim, outboard leg pressing the outer pad. */
+  var CAL_A1 = 62, CAL_A2 = 118;
+  var CAL = [[-110, 140], [-102, 132], [-46, 132], [-46, 236], [20, 236], [20, 132], [34, 132], [42, 140],
+    [42, 254], [34, 262], [-94, 262], [-102, 254], [-102, 224], [-110, 216]];
+  var EAR = [[-113, 226], [-85, 226], [-82, 229], [-82, 253], [-85, 256], [-113, 256], [-116, 253], [-116, 229]];
   var H = G.housing;
-  prism(H, arcProfile(226, 256, 118, 130, 3), -96, -60, 'b-red', 'b-red-side'); // rear ear
-  prism(H, arcProfile(140, 262, 62, 118, 8), -96, -46, 'b-red', 'b-red-side');  // body
-  prism(H, arcProfile(226, 256, 50, 62, 3), -96, -60, 'b-red', 'b-red-side');   // front ear
-  [100, 80].forEach(function (a) {
-    var c = polar(178, a);
-    ellipse(H, -46, 26, 'b-rubber', c[0], c[1]);   // dust boot
-    halfArc(H, -46, 23.5, 'b-mach', c[0], c[1]);
-  });
-  // cast rib across the body face
-  var rib = []; for (var ai = 64; ai <= 116; ai += 4) rib.push(P(-46, polar(150, ai)[0], polar(150, ai)[1]));
-  el('polyline', { points: pts(rib), 'class': 'b-groove' }, H);
-  // bleeder screw on top of the housing
-  var bl = P(-78, 262, 0);
-  el('rect', { x: r1(bl[0] - 9), y: r1(bl[1] - 10), width: 18, height: 10, 'class': 'b-steel-side' }, H);
-  el('rect', { x: r1(bl[0] - 5), y: r1(bl[1] - 24), width: 10, height: 14, 'class': 'b-steel-side' }, H);
-  el('ellipse', { cx: r1(bl[0]), cy: r1(bl[1] - 24), rx: 5, ry: 2.4, 'class': 'b-steel' }, H);
-  el('ellipse', { cx: r1(bl[0]), cy: r1(bl[1] - 24), rx: 1.8, ry: 0.9, 'class': 'b-hole' }, H);
-  // brake hose banjo fitting on the back of the housing
-  var bj = polar(205, 100);
-  cyl(H, -112, -96, 10, 'b-steel-side', 'b-steel', bj[0], bj[1]);
+  // inboard slice (behind the rotor), overlapping the front slice by 8 so the join is hidden
+  sweep(H, EAR, 118, 130, -1e9, 1e9, RED);                 // far guide-pin ear
+  sweep(H, CAL, CAL_A1, CAL_A2, -1e9, -20, RED);
+  sweep(H, EAR, 50, CAL_A1, -1e9, 1e9, RED);               // near guide-pin ear
+  var pc = polar(178, 90);                                 // piston bore centre
+  ellipse(H, -46, 38, 'b-rubber', pc[0], pc[1]);           // piston dust boot
+  halfArc(H, -46, 35, 'b-mach', pc[0], pc[1]);
+  // bleeder screw standing on top of the casting
+  var bl = P(-88, 262, 0);
+  el('rect', { x: r1(bl[0] - 8), y: r1(bl[1] - 9), width: 16, height: 10, 'class': 'b-steel-side' }, H);
+  line(H, [bl[0] - 3, bl[1] - 9], [bl[0] - 3, bl[1]], 'b-thread');
+  line(H, [bl[0] + 3, bl[1] - 9], [bl[0] + 3, bl[1]], 'b-thread');
+  el('rect', { x: r1(bl[0] - 3.5), y: r1(bl[1] - 21), width: 7, height: 12, rx: 1.5, 'class': 'b-steel' }, H);
 
-  /* ---- twin pistons ---- */
-  [100, 80].forEach(function (a) {
-    var c = polar(178, a);
-    cyl(G.pistons, -74, -46, 21, 'b-steel-side', 'b-steel', c[0], c[1]);
-    ellipse(G.pistons, -46, 15, 'b-hole', c[0], c[1]);          // hollow cup
-    ellipse(G.pistons, -46, 18, 'b-mach', c[0], c[1]);
-    halfArc(G.pistons, -66, 21, 'b-groove', c[0], c[1]);         // seal groove
+  /* ---- single piston ---- */
+  cyl(G.pistons, -74, -46, 34, 'b-steel-side', 'b-steel', pc[0], pc[1]);
+  ellipse(G.pistons, -46, 29, 'b-mach', pc[0], pc[1]);
+  ellipse(G.pistons, -46, 25, 'b-hole', pc[0], pc[1]);         // hollow cup
+  halfArc(G.pistons, -66, 34, 'b-groove', pc[0], pc[1]);        // seal groove
+
+  /* ---- caliper bracket: bolted to the knuckle behind the pads, two arms
+     whose ears take the slide pins, tie bar under the pads ---- */
+  var BR = G.bracket;
+  var bracket = [].concat(arcPts(256, 46, 60, 2), arcPts(128, 60, 120, 3), arcPts(256, 120, 134, 2), arcPts(108, 134, 46, 3));
+  prism(BR, bracket, -58, -34, 'b-plate', 'b-plate-side');
+  [53, 127].forEach(function (a) {                          // mounting bolt ends
+    var c = polar(146, a);
+    ellipse(BR, -34, 8, 'b-steel', c[0], c[1]);
+    ellipse(BR, -34, 3.5, 'b-mach', c[0], c[1]);
   });
 
   /* ---- pads ---- */
-  // backing plate with abutment tabs at both ends
-  var backing = ra([[222, 60], [222, 72], [222, 84], [222, 96], [222, 108], [222, 120],
-    [198, 120], [198, 114], [132, 114], [130, 102], [129, 90], [130, 78], [132, 66], [198, 66], [198, 60]]);
-  var friction = arcProfile(136, 216, 68, 112, 6);
+  // backing plate: smooth arc top, abutment tabs tucked inside the caliper span
+  var backing = [].concat(arcPts(222, 63, 117, 2), ra([[204, 117], [204, 113], [142, 113]]),
+    arcPts(134, 110, 70, 4), ra([[142, 67], [204, 67], [204, 63]]));
+  var friction = arcProfile(140, 216, 68, 112, 22);
 
   // inboard pad: plate -46..-40, friction -40..-28 (friction face is visible from +x)
   prism(G.padIn, backing, -46, -40, 'b-plate', 'b-plate-side');
   prism(G.padIn, friction, -40, -28, 'b-pad', 'b-pad-side');
-  line(G.padIn, P(-28, polar(140, 90)[0], 0), P(-28, polar(212, 90)[0], 0), 'b-slot'); // centre slot
+  line(G.padIn, P(-28, polar(144, 90)[0], 0), P(-28, polar(212, 90)[0], 0), 'b-slot'); // centre slot
   [[69, 75], [111, 105]].forEach(function (c) {  // end chamfers
-    line(G.padIn, P(-28, polar(137, c[0])[0], polar(137, c[0])[1]), P(-28, polar(215, c[1])[0], polar(215, c[1])[1]), 'b-mach');
+    line(G.padIn, P(-28, polar(141, c[0])[0], polar(141, c[0])[1]), P(-28, polar(215, c[1])[0], polar(215, c[1])[1]), 'b-mach');
   });
 
   // outboard pad: friction 0..12 (faces the rotor), plate 12..18, shim 18..20
   prism(G.padOut, friction, 0, 12, 'b-pad', 'b-pad-side');
   prism(G.padOut, backing, 12, 18, 'b-plate', 'b-plate-side');
-  prism(G.padOut, arcProfile(142, 212, 70, 110, 5), 18, 20, 'b-shim', 'b-shim');
+  prism(G.padOut, arcProfile(146, 212, 70, 110, 20), 18, 20, 'b-shim', 'b-shim');
   // wear indicator: spring-steel tab whose tip stops just short of the rotor face
   prism(G.padOut, ra([[134, 67], [134, 72], [124, 72], [124, 67]]), 3, 18, 'b-steel', 'b-steel-side');
 
@@ -153,6 +265,14 @@
   cyl(HB, -4, 26, 58, 'b-steel-side', 'b-steel');
   cyl(HB, 26, 40, 100, 'b-steel-side', 'b-steel');
   ellipse(HB, 40, 86, 'b-mach');
+  // the lengths of pilot boss and studs that sit inside the rotor hat (x 40..48)
+  cyl(HB, 40, 48, 38, 'b-steel-side', 'b-steel');
+  var studAngles = [90, 162, 234, 306, 18];
+  function byDepth(m, n) { return polar(70, m)[1] - polar(70, n)[1]; }
+  studAngles.slice().sort(byDepth).forEach(function (a) {
+    var c = polar(70, a);
+    cyl(HB, 40, 48, 7.6, 'b-steel-side', 'b-steel', c[0], c[1]);
+  });
 
   /* ---- rotor: vented friction ring -28..0, hat 0..48 ---- */
   var R = G.rotor;
@@ -175,40 +295,36 @@
   // hat
   cyl(R, 0, 48, 112, 'b-iron-side', 'b-iron');
   ellipse(R, 48, 100, 'b-mach');
-  ellipse(R, 48, 46, 'b-mach');
-  ellipse(R, 48, 40, 'b-hole');                       // centre bore
-  var studAngles = [90, 162, 234, 306, 18];
+  ellipse(R, 48, 40, 'b-hole');                       // centre bore (pilot boss fits it)
   studAngles.forEach(function (a) { var c = polar(70, a); ellipse(R, 48, 8.5, 'b-hole', c[0], c[1]); });
   var sh = polar(70, 126); ellipse(R, 48, 4, 'b-hole', sh[0], sh[1]); // rotor retaining-screw hole
 
-  /* ---- hub, outboard: pilot boss + five wheel studs ---- */
+  /* ---- hub, outboard: pilot boss + five wheel studs, all starting at the hat face ---- */
   var HF = G.hubFront;
-  cyl(HF, 40, 62, 38, 'b-steel-side', 'b-steel');
+  cyl(HF, 48, 62, 38, 'b-steel-side', 'b-steel');
   ellipse(HF, 62, 24, 'b-mach');
   ellipse(HF, 62, 9, 'b-hole');
-  studAngles.slice().sort(function (m, n) { return polar(70, m)[1] - polar(70, n)[1]; }).forEach(function (a) {
+  studAngles.slice().sort(byDepth).forEach(function (a) {
     var c = polar(70, a);
-    cyl(HF, 40, 54, 7.6, 'b-steel-side', 'b-steel', c[0], c[1]);   // knurled shoulder
+    cyl(HF, 48, 54, 7.6, 'b-steel-side', 'b-steel', c[0], c[1]);   // knurled shoulder
     cyl(HF, 54, 104, 6.4, 'b-steel-side', 'b-steel', c[0], c[1]);  // threaded shank
     for (var x = 58; x <= 100; x += 3.5) halfArc(HF, x, 6.4, 'b-thread', c[0], c[1]);
     ellipse(HF, 104, 4.2, 'b-mach', c[0], c[1]);                   // chamfered tip
   });
 
-  /* ---- caliper bridge + split outboard fingers (in front of the rotor) ---- */
+  /* ---- caliper, outboard slice: bridge over the rim + outboard leg ---- */
   var CF = G.calFront;
-  prism(CF, arcProfile(234, 262, 62, 118, 8), -50, 18, 'b-red', 'b-red-side');
-  prism(CF, arcProfile(150, 262, 96, 116, 4), 18, 42, 'b-red', 'b-red-side');
-  prism(CF, arcProfile(212, 262, 84, 96, 2), 18, 42, 'b-red', 'b-red-side');
-  prism(CF, arcProfile(150, 262, 64, 84, 4), 18, 42, 'b-red', 'b-red-side');
+  sweep(CF, CAL, CAL_A1, CAL_A2, -28, 1e9, RED);
+  el('path', { d: 'M' + fmt(Q(42, 247, 65)) + arcTo(42, 247, 65, 115), 'class': 'b-mach' }, CF); // cast fillet line
 
   /* ---------------- motion ---------------- */
   // part offsets at full explosion (world units): [dx, dy]
   var OFF = {
     hub: [-340, 0], cal: [-110, 170], pistons: [-80, 170], pins: [-200, 170],
-    padIn: [-50, 40], padOut: [50, 40], rotor: [0, 0]
+    padIn: [-50, 40], padOut: [50, 40], rotor: [0, 0], bracket: [0, 0]
   };
   var partOf = {
-    pins: 'pins', housing: 'cal', pistons: 'pistons', padIn: 'padIn', hubBack: 'hub',
+    pins: 'pins', pinsFront: 'pins', housing: 'cal', pistons: 'pistons', bracket: 'bracket', padIn: 'padIn', hubBack: 'hub',
     rotor: 'rotor', hubFront: 'hub', padOut: 'padOut', calFront: 'cal'
   };
 
@@ -239,8 +355,8 @@
     return c;
   });
 
-  var ORDER_ASSEMBLED = ['axis', 'pins', 'housing', 'pistons', 'padIn', 'hubBack', 'rotor', 'hubFront', 'padOut', 'calFront', 'labels'];
-  var ORDER_EXPLODED = ['axis', 'hubBack', 'hubFront', 'pins', 'housing', 'pistons', 'padIn', 'rotor', 'padOut', 'calFront', 'labels'];
+  var ORDER_ASSEMBLED = ['axis', 'pins', 'housing', 'pinsFront', 'pistons', 'bracket', 'padIn', 'hubBack', 'rotor', 'hubFront', 'padOut', 'calFront', 'labels'];
+  var ORDER_EXPLODED = ['axis', 'hubBack', 'hubFront', 'pins', 'housing', 'pinsFront', 'pistons', 'bracket', 'padIn', 'rotor', 'padOut', 'calFront', 'labels'];
   var currentOrder = null;
   function setOrder(list) {
     if (currentOrder === list) return;
