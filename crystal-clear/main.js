@@ -76,38 +76,44 @@
     }
 
     // 5. dried water spots: clearer centre, dirt ring at the drying edge, faint mineral halo
-    const spots = heavy ? 130 : 70;
+    const spots = heavy ? 260 : 140;
     for (let i = 0; i < spots; i++) {
       const x = r() * w, y = h * (0.15 + 0.85 * Math.pow(r(), 0.8));
-      const rad = (3 + Math.pow(r(), 2) * 22) * s + 1;
-      const rot = r() * Math.PI, squash = 0.78 + r() * 0.3;
-      ctx.beginPath(); ctx.ellipse(x, y, rad, rad * squash, rot, 0, Math.PI * 2);
+      // mostly small, a few larger; outlines wobble because a drying drop is never round
+      const rad = (1.5 + Math.pow(r(), 3) * 10) * s + 0.5;
+      const n = 12, pts = [];
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2, rr = rad * (0.78 + r() * 0.36);
+        pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.9]);
+      }
+      ctx.beginPath();
+      pts.forEach((p, k) => (k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.closePath();
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.14})`; ctx.fill();
+      ctx.fillStyle = `rgba(0,0,0,${0.03 + r() * 0.05})`; ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
-      ctx.lineWidth = (0.7 + r() * 0.9) * px;
-      ctx.strokeStyle = `rgba(58,48,36,${0.35 + r() * 0.3})`; ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(x, y, rad + 1.3 * px, (rad + 1.3 * px) * squash, rot, 0, Math.PI * 2);
-      ctx.lineWidth = 0.6 * px;
-      ctx.strokeStyle = `rgba(236,230,214,${0.12 + r() * 0.16})`; ctx.stroke();
+      ctx.fillStyle = `rgba(226,218,200,${0.04 + r() * 0.06})`; ctx.fill();
+      ctx.lineWidth = (0.5 + r() * 0.7) * px;
+      ctx.strokeStyle = r() > 0.4 ? `rgba(226,218,200,${0.18 + r() * 0.2})` : `rgba(58,48,36,${0.2 + r() * 0.2})`;
+      ctx.stroke();
     }
     // tiny dried droplets
     for (let i = 0; i < (heavy ? 420 : 220); i++) {
-      const x = r() * w, y = r() * h, rad = (0.8 + r() * 1.8) * px;
+      const x = r() * w, y = r() * h, rad = (0.5 + r() * 1.2) * px;
       ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2);
       ctx.lineWidth = 0.6;
-      ctx.strokeStyle = `rgba(232,224,208,${0.18 + r() * 0.22})`; ctx.stroke();
+      ctx.strokeStyle = `rgba(232,224,208,${0.12 + r() * 0.18})`; ctx.stroke();
     }
 
     // 6. rain channels that ran clean
     ctx.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 16; i++) {
       let x = r() * w, y = -10;
       const len = h * (0.2 + r() * 0.6);
       ctx.beginPath(); ctx.moveTo(x, y);
-      while (y < len) { y += 12 + r() * 22; x += (r() - 0.5) * 4; ctx.lineTo(x, y); }
-      ctx.lineWidth = (0.8 + r() * 2.2) * px;
-      ctx.strokeStyle = `rgba(0,0,0,${0.08 + r() * 0.14})`;
+      while (y < len) { y += 12 + r() * 22; x += (r() - 0.5) * 6; ctx.lineTo(x, y); }
+      ctx.lineWidth = (0.6 + r() * 1.4) * px;
+      ctx.strokeStyle = `rgba(0,0,0,${0.06 + r() * 0.1})`;
       ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
