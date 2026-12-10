@@ -152,7 +152,7 @@ img,canvas,iframe{display:block}
 .wipe:has(.wipe-range:focus-visible) .wipe-handle::after,.wipe:hover .wipe-handle::after{box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--edge)}
 
 /* tint: the car */
-.tint-bay{margin:var(--gap-obj) 0 0;padding:clamp(.5rem,3vw,2.5rem) clamp(0rem,2vw,2rem) 0;background:radial-gradient(70% 85% at 50% 42%,rgba(237,235,228,.11),transparent 70%)}
+.tint-bay{margin:var(--gap-obj) 0 0;padding:clamp(.5rem,3vw,2.5rem) clamp(0rem,2vw,2rem) 0;background:radial-gradient(closest-side at 50% 50%,rgba(237,235,228,.11),rgba(237,235,228,0))}
 .tint-car{display:block;width:100%;height:auto;--film:.6;--inside:.45;--glint:.15}
 .tint-car .film{opacity:var(--film);transition:opacity 700ms var(--ease-out)}
 .tint-car .inside{opacity:var(--inside);transition:opacity 700ms var(--ease-out)}
@@ -161,8 +161,8 @@ img,canvas,iframe{display:block}
 .tint-car.swept .sweep{animation:sweep 900ms var(--ease-out)}
 @keyframes sweep{0%{opacity:.9;transform:translateX(0)}75%{opacity:.9}100%{opacity:0;transform:translateX(620px)}}
 .tint-read{display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem 1rem;margin-top:clamp(1rem,2.5vh,1.75rem)}
-.tint-num{font:600 clamp(2.4rem,5vw,4.4rem)/1 var(--serif);letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:2.6ch}
-.tint-read span{max-width:30ch;font-weight:500}
+.tint-num{font:600 clamp(2.4rem,5vw,4.4rem)/1 var(--serif);letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:2.3em}
+.tint-read span{max-width:40ch;font-weight:500;text-wrap:balance}
 
 /* tint: the film strip, now the shade picker */
 .panes{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:clamp(1.25rem,3vh,2rem);height:clamp(130px,20vh,210px);background:var(--paper);overflow:hidden}
