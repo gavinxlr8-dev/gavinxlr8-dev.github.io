@@ -167,7 +167,13 @@ main h2 { font-size: clamp(2.4rem, 5.4vw, 5.4rem); line-height: .98; letter-spac
 .repairs { overflow: clip; }
 .repairs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
 .repairs-copy p { margin-top: 26px; max-width: 32em; font-size: 1.125rem; color: var(--ink-2); }
-.mower { margin-top: clamp(32px, 5vw, 56px); width: min(100%, 460px); height: auto; }
+.mower { margin-top: clamp(32px, 5vw, 56px); width: min(100%, 560px); height: auto; overflow: visible; }
+.mower .m-clips path { transform-box: fill-box; animation: clip 1.6s ease-out infinite; opacity: 0; }
+.mower .m-clips path:nth-child(2) { animation-delay: .4s; }
+.mower .m-clips path:nth-child(3) { animation-delay: .8s; }
+.mower .m-clips path:nth-child(4) { animation-delay: 1.2s; }
+@keyframes clip { 0% { opacity: 0; transform: translate(-10px, 8px) rotate(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -18px) rotate(160deg); } }
+@media (prefers-reduced-motion: reduce) { .mower .m-clips path { animation: none; opacity: 1; } }
 
 .ticket-wrap { filter: drop-shadow(0 24px 26px rgba(22,24,15,.2)) drop-shadow(0 2px 3px rgba(22,24,15,.16)); transform: rotate(1.4deg); }
 .ticket {
