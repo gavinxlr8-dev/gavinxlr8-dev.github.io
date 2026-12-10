@@ -115,6 +115,7 @@ img,canvas,iframe{display:block}
 .tick-list li{padding:.5rem .85rem;border:1.5px solid currentColor;font-weight:500;font-size:.95rem}
 .type-moment{font:italic 400 clamp(2.4rem,5.4vw,5.4rem)/.98 var(--serif);letter-spacing:-.035em;text-wrap:balance}
 .type-moment em{font-style:normal;font-weight:700}
+.svc .split p.type-moment{max-width:12ch;margin:0;font-size:clamp(2.4rem,5.4vw,5.4rem);line-height:.98;justify-self:end;text-align:left}
 
 /* detailing wipe panel */
 .hint{font-weight:700;font-size:.95rem !important}
